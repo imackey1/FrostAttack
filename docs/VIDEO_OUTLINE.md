@@ -1,0 +1,10 @@
+# 20-25 min video outline (title: Project3_SoloSanta_CSC4370, 1080p)
+1. 0:00 Intro: team, version, theme, anchor statement (1 min)
+2. Play: three modes, sizes, invalid tap, chain move, win + confetti, audio start/stop (4 min)
+3. Anchor live on Codd: `php tests/anchor_scenario.php`, then `skill_history` query (5 min)
+4. Database on Codd: tables, `example_queries.sql`, duplicate gift 1062, `EXPLAIN` (4 min)
+5. Undergraduate features: themes, gifts, magic, story incl. locked chapter (3 min)
+6. Failure drill: `touch api/.simulate_db_failure`, banner, visit-only, recover (2 min)
+7. Accessibility + mobile view (1 min)
+8. Q&A section: Q1-Q11 and D1-D5 with timestamps (rest)
+Never show passwords, `config.local.php`, or the `mysql -p` prompt.

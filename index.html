@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="midnight">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FrostAttack: Jack Frost's Takeover | Santa's Workshop Fifteen Puzzle</title>
+  <meta name="description" content="Slide the picture back together and take Santa's workshop back from Jack Frost. An adaptive fifteen puzzle with PHP and MySQL.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#play">Skip to the puzzle</a>
+
+<header class="site-header">
+  <div class="brand">
+    <h1>FrostAttack <span>Jack Frost's Takeover</span></h1>
+    <p class="tag">Santa's Workshop: an adaptive fifteen puzzle</p>
+  </div>
+  <nav aria-label="Sections">
+    <ul>
+      <li><a href="#play">Play</a></li>
+      <li><a href="#progress">Progress</a></li>
+      <li><a href="#leaderboard">Leaderboard</a></li>
+      <li><a href="#rewards">Gifts &amp; magic</a></li>
+      <li><a href="#story">Story</a></li>
+      <li><a href="#account">Account</a></li>
+    </ul>
+  </nav>
+  <div class="head-tools">
+    <span id="authSummary" class="muted">Guest (visit-only)</span>
+    <button type="button" id="btnAuth" class="btn small">Log in</button>
+    <button type="button" id="btnColor" class="btn small ghost" aria-label="Color mode: system">Mode: system</button>
+  </div>
+</header>
+
+<div id="serverBanner" class="banner" role="status" hidden></div>
+
+<main>
+  <section id="play" aria-labelledby="play-h">
+    <h2 id="play-h">Retake the workshop</h2>
+    <p class="lead">Slide tiles into the empty gap to rebuild the picture. Tap any tile in the gap's row or column and the whole line shifts toward the gap.</p>
+
+    <div class="play-grid">
+      <div class="panel controls" aria-label="Puzzle controls">
+        <fieldset class="modes">
+          <legend>Mode</legend>
+          <label class="mode-card"><input type="radio" name="mode" value="olaf" checked><img src="assets/modes/olaf.svg" alt="" width="64" height="64"><span><strong>Olaf Footsolider</strong><small>Standard rules</small></span></label>
+          <label class="mode-card"><input type="radio" name="mode" value="iceguard"><img src="assets/modes/iceguard.svg" alt="" width="64" height="64"><span><strong>Ice Giant Guard</strong><small>Glacier guardian</small></span></label>
+          <label class="mode-card"><input type="radio" name="mode" value="jackfrost"><img src="assets/modes/jackfrost.svg" alt="" width="64" height="64"><span><strong>Jack Frost</strong><small>Boss, bigger victory</small></span></label>
+        </fieldset>
+
+        <div class="row">
+          <label for="size">Board size</label>
+          <select id="size">
+            <option value="3">3 x 3</option><option value="4" selected>4 x 4 (classic)</option>
+            <option value="6">6 x 6</option><option value="8">8 x 8</option><option value="10">10 x 10</option>
+          </select>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="btnMusic" class="btn" aria-pressed="false">Start music</button>
+          <label class="vol">Volume <input type="range" id="volume" min="0" max="100" value="60" aria-label="Volume"></label>
+        </div>
+
+      </div>
+
+      <div class="board-wrap">
+        <div class="toolbar">
+          <div class="btn-row">
+            <button type="button" id="btnShuffle" class="btn primary">New puzzle</button>
+            <button type="button" id="btnReset" class="btn" disabled>Reset</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="btnHint" class="btn" disabled>Magic hint</button>
+            <button type="button" id="btnPreview" class="btn" disabled>Preview</button>
+          </div>
+          <dl class="stats" aria-label="Run status">
+            <div><dt>Time</dt><dd id="timeVal">0s</dd></div>
+            <div><dt>Moves</dt><dd id="movesVal">0</dd></div>
+            <div><dt>Difficulty</dt><dd id="diffVal">Normal</dd></div>
+            <div><dt>Par</dt><dd id="parVal">-</dd></div>
+          </dl>
+          <p id="assistLine" class="muted small-text">Hints and previews: start a puzzle to see your allowance.</p>
+          <p id="statusLine" class="status-line">Press <strong>New puzzle</strong> to begin.</p>
+        </div>
+        <div class="board-stage">
+          <div id="board" class="board" role="group" aria-label="Puzzle board" aria-describedby="boardHelp" style="--n:4"></div>
+          <div id="preview" class="preview" hidden><img alt="" id="previewImg"></div>
+        </div>
+        <p id="boardHelp" class="muted small-text">Keyboard: Tab to a highlighted tile and press Enter or Space, or press an arrow key to slide the tile on that side of the gap in that direction. Touch: tap, or swipe a tile toward the gap. Numbers on the tiles are position guides.</p>
+      </div>
+    </div>
+    <div id="announce" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  </section>
+
+  <section id="progress" aria-labelledby="progress-h">
+    <h2 id="progress-h">Santa's skill tracker</h2>
+    <div class="cols">
+      <div class="panel">
+        <h3>Adaptive difficulty</h3>
+        <div id="skillBox" class="box-text">Log in to see how your completed runs set the next difficulty.</div>
+        <button type="button" id="btnSkill" class="btn small" disabled>Refresh</button>
+      </div>
+      <div class="panel">
+        <h3>Your analytics</h3>
+        <div id="analyticsBox" class="box-text">Log in to see statistics from your recorded runs.</div>
+        <button type="button" id="btnAnalytics" class="btn small" disabled>Refresh</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="leaderboard" aria-labelledby="lb-h">
+    <h2 id="lb-h">Leaderboard</h2>
+    <p class="muted">Each table is one comparable group: same board size, same difficulty, assisted or unassisted.</p>
+    <form id="lbForm" class="filters">
+      <label>Size <select name="size"><option>3</option><option selected>4</option><option>6</option><option>8</option><option>10</option></select></label>
+      <label>Difficulty <select name="difficulty"><option value="1">Easy</option><option value="2" selected>Normal</option><option value="3">Hard</option><option value="4">Expert</option></select></label>
+      <label>Assistance <select name="assisted"><option value="0" selected>Unassisted</option><option value="1">Assisted</option></select></label>
+      <label>Mode <select name="mode"><option value="any" selected>Any</option><option value="olaf">Olaf Footsolider</option><option value="iceguard">Ice Giant Guard</option><option value="jackfrost">Jack Frost</option></select></label>
+      <label>Rank by <select name="rank_by"><option value="moves" selected>Fewest moves</option><option value="time">Fastest time</option></select></label>
+      <button type="submit" class="btn small">Refresh</button>
+    </form>
+    <p id="lbMeta" class="muted" role="status">Loading...</p>
+    <div class="table-scroll" role="region" aria-label="Leaderboard table" tabindex="0">
+      <table>
+        <thead><tr><th scope="col">#</th><th scope="col">Player</th><th scope="col">Mode</th><th scope="col">Moves</th><th scope="col">Time</th><th scope="col">Date</th></tr></thead>
+        <tbody id="lbBody"></tbody>
+      </table>
+    </div>
+    <div id="visitOnly" class="panel" hidden>
+      <h3>Visit-only results (not saved)</h3>
+      <p class="muted small-text">These finished while the server was unavailable or you were a guest. They live in this page only: they are not saved in your browser and are never synced later.</p>
+      <ul id="visitList"></ul>
+    </div>
+  </section>
+
+  <section id="rewards" aria-labelledby="rw-h">
+    <h2 id="rw-h">Gifts &amp; holiday magic</h2>
+    <div class="cols">
+      <div class="panel"><h3>Gift inventory</h3><div id="giftBox" class="box-text">Log in and complete puzzles to earn gifts.</div></div>
+      <div class="panel"><h3>Holiday magic</h3><div id="magicBox" class="box-text">Finish puzzles without help to earn magic you can spend on extra hints and previews.</div></div>
+    </div>
+  </section>
+
+  <section id="story" aria-labelledby="story-h">
+    <h2 id="story-h">Story: Jack Frost's takeover</h2>
+    <div class="cols">
+      <div class="panel">
+        <h3>Chapters</h3>
+        <ol id="storyList" class="story-list"><li class="muted">Log in to read the story.</li></ol>
+        <button type="button" id="btnContinue" class="btn small" disabled>Continue where I left off</button>
+      </div>
+      <div class="panel"><h3 id="storyTitle">Chapter text</h3><div id="storyText" class="box-text" tabindex="-1" aria-live="polite">Pick an unlocked chapter.</div></div>
+    </div>
+  </section>
+
+  <section id="account" aria-labelledby="acct-h">
+    <h2 id="acct-h">Account &amp; preferences</h2>
+    <div class="panel">
+      <form id="prefForm" class="pref-form">
+        <label>Color mode
+          <select id="prefColor"><option value="system">Follow my device</option><option value="light">Day</option><option value="dark">Night</option></select></label>
+        <label class="check"><input type="checkbox" id="prefAuto" checked> Choose the festive theme automatically</label>
+        <label>Theme when automatic is off
+          <select id="prefTheme" disabled><option value="daybreak">Daybreak Frost</option><option value="midnight">Midnight Aurora</option><option value="golden">Golden Glow</option><option value="deepfreeze">Deep Freeze</option></select></label>
+        <p id="themeInfo" class="muted small-text">Theme rule: a strong last run (score 0.70 or more) gives Golden Glow, a weak one (0.25 or less) gives Deep Freeze, otherwise it follows the time of day.</p>
+        <p id="prefMsg" class="muted small-text" role="status"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>CSC 4370 Web Programming, Winter 2026 &middot; Project 3 &middot; Team Solo Santa &middot; Ibrahim Mackey</p>
+  <p class="muted small-text">Art: original SVG scenes (swap in stock photos via js/modes.js). Music and sounds are synthesised in your browser.</p>
+</footer>
+
+<dialog id="authDialog" aria-labelledby="authTitle">
+  <form id="authForm" method="dialog" novalidate>
+    <h2 id="authTitle">Log in</h2>
+    <div class="seg" role="radiogroup" aria-label="Account action">
+      <label><input type="radio" name="authKind" value="login" checked> Log in</label>
+      <label><input type="radio" name="authKind" value="register"> Create account</label>
+    </div>
+    <label>Username <input id="authUser" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}"></label>
+    <label id="authDisplayRow" hidden>Display name (optional) <input id="authDisplay" maxlength="32"></label>
+    <label>Password <input id="authPass" type="password" autocomplete="current-password" required minlength="8" maxlength="72"></label>
+    <p id="authMsg" class="form-msg" role="alert"></p>
+    <div class="btn-row"><button type="submit" class="btn primary" id="authSubmit">Log in</button><button type="button" class="btn" id="authCancel">Cancel</button></div>
+    <p class="muted small-text">You can also play as a guest. Guest and offline results stay visit-only and are not saved.</p>
+  </form>
+</dialog>
+
+<dialog id="winDialog" aria-labelledby="winTitle">
+  <h2 id="winTitle">Workshop piece recovered!</h2>
+  <div id="winBody" class="box-text"></div>
+  <div class="btn-row"><button type="button" class="btn primary" id="winAgain">Next puzzle</button><button type="button" class="btn" id="winClose">Close</button></div>
+</dialog>
+
+<canvas id="confetti" hidden aria-hidden="true"></canvas>
+<noscript><p class="banner">This game needs JavaScript.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

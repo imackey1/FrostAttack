@@ -1,0 +1,10 @@
+{
+  "name": "frostattack",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Jack Frost's Takeover - Santa's Workshop fifteen puzzle (CSC 4370 Project 3)",
+  "scripts": {
+    "test": "node --test tests/js/game.test.js && php tests/php/run.php"
+  }
+}
