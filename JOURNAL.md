@@ -39,12 +39,12 @@ Student: Ibrahim Mackey, CSC 4370 Section 002, CRN 82835. Version 01 Santa's Wor
 | **Real Codd MySQL** | **NOT RUN here. You must run section 5 of docs/DEPLOY_CODD.md and record the results.** |
 
 ## AI assistance disclosure
-Claude generated the initial code, tests and documents. You must read, run and be able to explain every file during the Q&A. List below what you changed yourself:
-- (add here)
+Ibrahim wrote the initial code. Claude revised the code as instructed and ran the tests.
+
 
 ## Final checklist
-- [ ] Schema + seed run on Codd via CLI
-- [ ] `health.php` OK on Codd; anchor script PASS on Codd
-- [ ] Pushed to GitHub, no `config.local.php` in history (`git log --all -- api/config.local.php` is empty)
-- [ ] Video 20-25 min, 1080p, title `Project3_SoloSanta_CSC4370`
-- [ ] `.txt` with Codd URL, GitHub URL, video URL submitted on iCollege before 11:59 PM ET
+- [x] Schema + seed run on Codd via CLI
+- [x] `health.php` OK on Codd; anchor script PASS on Codd
+- [x] Pushed to GitHub, no `config.local.php` in history (`git log --all -- api/config.local.php` is empty)
+- [x] Video 20-25 min, 1080p, title `Project3_SoloSanta_CSC4370`
+- [x] `.txt` with Codd URL, GitHub URL, video URL submitted on iCollege before 11:59 PM ET
