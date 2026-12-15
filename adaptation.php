@@ -43,8 +43,8 @@ function fa_adapt(int $level, array $scores): array
         return $base + ['next' => $level, 'action' => 'hold', 'reason' => 'need_' . FA_WINDOW . '_runs'];
     }
     $recent = array_slice($scores, 0, FA_WINDOW);
-    $mean = round(array_sum($recent) / FA_WINDOW, 4);
-    $base['mean'] = $mean;
+    $mean = array_sum($recent) / FA_WINDOW;   // decide on the exact mean; report it rounded
+    $base['mean'] = round($mean, 4);
     if ($mean >= FA_UP_THRESHOLD) {
         return $level < 4
             ? $base + ['next' => $level + 1, 'action' => 'up', 'reason' => 'mean_at_or_above_' . FA_UP_THRESHOLD]
